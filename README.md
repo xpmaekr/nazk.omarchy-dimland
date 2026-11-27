@@ -39,6 +39,21 @@ or copy this folder into `~/.config/omarchy/plugins/nazk2.dimland/` and run:
 omarchy plugin enable nazk2.dimland
 ```
 
+## Safe install and removal
+
+- The plugin is pure QML inside the shell: no daemons of its own, nothing on
+  `PATH`, no privileged commands, no network access.
+- Its only configuration writes go through `omarchy bar set` into your
+  `shell.json` (the remembered dim level).
+- The `dimland` overlay it drives is a separate AUR package the user installs;
+  the plugin never downloads or executes anything beyond the `dimland` and
+  Omarchy commands shown above.
+- When the plugin is removed or the widget is disabled, any overlay it was
+  running is stopped, so removal cannot leave the screen stuck dimmed with no
+  way back. To drop the overlay independently of the plugin, run
+  `dimland stop`; to uninstall the overlay itself, remove the
+  [dimland](https://aur.archlinux.org/packages/dimland) package.
+
 ## Use
 
 | Action | Result |

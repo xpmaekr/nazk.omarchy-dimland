@@ -419,6 +419,16 @@ Panel {
     dimCheckProc.running = true
   }
 
+  // Removing or disabling the widget must not strand the detached overlay:
+  // with the plugin gone, nothing is left that can turn the dimming off. A
+  // shell restart is unaffected — dimCheckProc reapplies the remembered level
+  // when the new instance comes up.
+  Component.onDestruction: {
+    if (!root.dimAvailable || root.dimPercent <= 0) return
+    if (root.bar) root.bar.run("dimland stop")
+    else Quickshell.execDetached(["dimland", "stop"])
+  }
+
   // KeyboardPanel primes focus at open-time, so SUPER-bound IPC summons land
   // with j/k ready to navigate. Keep a default landing point, but don't paint
   // the cursor until hover or the first navigation key.
