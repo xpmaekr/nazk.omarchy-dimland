@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "nazk2.dimland",
   "name": "Dimland",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "nazk2",
   "license": "MIT",
-  "description": "Display panel with an extra-dimming slider: darken the screen below what the backlight allows, driven by the dimland overlay.",
+  "description": "Display panel with an extra-dimming slider: darken the screen below what the backlight allows, through the plugin's own built-in overlay.",
   "kinds": [
     "bar-widget"
   ],
@@ -14,7 +14,7 @@
   },
   "barWidget": {
     "displayName": "Dimland",
-    "description": "Brightness slider plus an extra-dimming slider (dimland overlay): click for the panel, scroll past the backlight floor to keep darkening.",
+    "description": "Brightness slider plus an extra-dimming slider (built-in dim overlay): click for the panel, scroll past the backlight floor to keep darkening.",
     "category": "System",
     "allowMultiple": false,
     "defaults": {
@@ -26,8 +26,9 @@
         "type": "number",
         "label": "Remembered dim level (0 = off, 5 - 90)",
         "defaultValue": 0,
-        "description": "dimland overlay opacity in percent, written back when the slider settles and reapplied on shell start."
+        "description": "Dim overlay opacity in percent, written back when the slider settles and reapplied on shell start."
       }
     ]
   }
 }
+

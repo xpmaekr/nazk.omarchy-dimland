@@ -7,9 +7,9 @@ import qs.Commons
 import qs.Commons as Commons
 import "Model.js" as Model
 
-// Dimland's details panel: brightness, extra dimming through the dimland
-// overlay, text size, scale, and display enable/mirror — the Omarchy display
-// panel plus a dimland slider below the brightness one.
+// Dimland's details panel: brightness, extra dimming through the built-in
+// dim overlay, text size, scale, and display enable/mirror — the Omarchy
+// display panel plus a dimland slider below the brightness one.
 //
 // BarWidget.qml owns the bar icon, the wheel, and the IPC routes, and hands
 // this panel the button to anchor against.
@@ -35,10 +35,11 @@ Panel {
   property bool brightnessSetQueued: false
   property bool brightnessAvailable: false
 
-  // Extra dimming through the dimland overlay, below what the backlight
-  // allows. 0 = off; 5–90 is dimland's -a value in percent.
+  // Extra dimming through the built-in layer-shell overlay (DimOverlay.qml),
+  // below what the backlight allows. 0 = off; 5–90 is the overlay opacity in
+  // percent.
   property real dimPercent: 0
-  property bool dimAvailable: false
+  readonly property bool dimAvailable: true
   property string internalMonitor: ""
   property string externalMonitor: ""
   property string focusedMonitor: ""
@@ -243,6 +244,7 @@ Panel {
     return JSON.stringify({
       brightness: root.brightnessPercent,
       brightnessAvailable: root.brightnessAvailable,
+      dim: Math.round(root.dimPercent),
       focusedMonitor: root.focusedMonitor,
       scale: root.monitorScale,
       displays: root.displays
@@ -281,16 +283,19 @@ Panel {
     }))
   }
 
-  // ---- Extra dimming (dimland overlay) ----
-  // dimland caps -a at 0.9 without --allow-opaque, so the slider tops out at
-  // 90. A running overlay picks up a repeated `dimland -a` in place; `stop`
-  // ends it. Started detached through bar.run so the overlay outlives the
-  // shell instead of hanging off this panel as a child process.
+  // ---- Extra dimming (DimOverlay) ----
+  // The slider tops out at 90 so the screen never goes fully black and stays
+  // reachable. The overlay itself lives in DimOverlay.qml; this side only
+  // moves its level and persists the level for the next shell start.
   function clampDim(value) {
     return Math.max(0, Math.min(90, Math.round(Number(value) || 0)))
   }
 
   function setDim(value) {
+    // Any explicit set — user slider, wheel, IPC, or the restore itself —
+    // counts as the level being settled, so a later settings injection
+    // cannot clobber it with the stale saved value.
+    root.dimRestored = true
     var percent = clampDim(value)
     root.dimPercent = percent
     applyDim(percent)
@@ -302,9 +307,7 @@ Panel {
   }
 
   function applyDim(percent) {
-    if (!root.bar) return
-    if (percent > 0) root.bar.run("dimland -a " + (percent / 100).toFixed(2))
-    else root.bar.run("dimland stop")
+    dimOverlay.level = percent / 100
     dimPersistTimer.restart()
   }
 
@@ -416,18 +419,29 @@ Panel {
 
   Component.onCompleted: {
     refresh()
-    dimCheckProc.running = true
+    // The remembered level (bar layout's "dimland" setting) may not be
+    // injected yet this early; restoreSavedDim also runs onSettingsChanged.
+    restoreSavedDim()
   }
 
-  // Removing or disabling the widget must not strand the detached overlay:
-  // with the plugin gone, nothing is left that can turn the dimming off. A
-  // shell restart is unaffected — dimCheckProc reapplies the remembered level
-  // when the new instance comes up.
-  Component.onDestruction: {
-    if (!root.dimAvailable || root.dimPercent <= 0) return
-    if (root.bar) root.bar.run("dimland stop")
-    else Quickshell.execDetached(["dimland", "stop"])
+  // The bar injects settings after mount, so the remembered dim level is
+  // restored from whichever arrives first: completion or the settings object.
+  // Applied once — later settings updates (the persisted level itself) must
+  // not clobber a level the user is live-adjusting.
+  property bool dimRestored: false
+  function restoreSavedDim() {
+    if (root.dimRestored) return
+    var saved = root.clampDim(Number(root.setting("dimland", 0)))
+    // Nothing saved (or saved off): leave the flag unset, so a later
+    // settings injection still gets a chance to carry the level.
+    if (saved <= 0) return
+    root.dimRestored = true
+    root.setDim(saved)
   }
+  onSettingsChanged: restoreSavedDim()
+  // Nothing to clean up on destruction: the overlay windows die with this
+  // panel, so removing or disabling the widget cannot leave the screen stuck
+  // dimmed with nothing left to turn it off.
 
   // KeyboardPanel primes focus at open-time, so SUPER-bound IPC summons land
   // with j/k ready to navigate. Keep a default landing point, but don't paint
@@ -459,6 +473,12 @@ Panel {
     running: root.opened
     repeat: true
     onTriggered: root.refresh()
+  }
+
+  // The overlay itself: one click-through black surface per screen, kept
+  // mapped for the widget's whole life and driven by level alone.
+  DimOverlay {
+    id: dimOverlay
   }
 
   Process {
@@ -502,30 +522,6 @@ Panel {
     interval: 900
     repeat: false
     onTriggered: root.persistDim(Math.round(root.dimPercent))
-  }
-
-  // Is dimland installed, and is an overlay already up? The latter syncs the
-  // slider when the user started one by hand; otherwise the remembered level
-  // (bar layout's "dimland" setting) is reapplied.
-  Process {
-    id: dimCheckProc
-    command: ["sh", "-c", "command -v dimland >/dev/null 2>&1 && echo yes || echo no; pgrep -x dimland >/dev/null 2>&1 && echo running || echo stopped"]
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: {
-        var lines = String(text || "").trim().split("\n")
-        root.dimAvailable = String(lines[0] || "").trim() === "yes"
-        if (!root.dimAvailable) return
-        var saved = root.clampDim(Number(root.setting("dimland", 0)))
-        if (String(lines[1] || "").trim() === "running") {
-          // An overlay we didn't start: adopt it at the saved level, or a
-          // mid-range default when there is none, so the slider matches.
-          root.dimPercent = saved > 0 ? saved : 50
-        } else if (saved > 0) {
-          root.setDim(saved)
-        }
-      }
-    }
   }
 
   Process {

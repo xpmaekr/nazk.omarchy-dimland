@@ -70,6 +70,12 @@ BarWidget {
       var item = panelLoader.item
       return item && item.brightnessIpc ? item.brightnessIpc(percent) : "unavailable"
     }
+    function dim(percent: string): string {
+      var item = panelLoader.item
+      if (!item || !item.setDim) return "unavailable"
+      item.setDim(Number(percent))
+      return "dim " + Math.round(item.dimPercent)
+    }
     function state(): string {
       var item = panelLoader.item
       return item && item.stateIpc ? item.stateIpc() : "{}"
