@@ -15,8 +15,8 @@ import "Model.js" as Model
 // this panel the button to anchor against.
 Panel {
   id: root
-  moduleName: "nazk2.dimland"
-  ipcTarget: "nazk2.dimland"
+  moduleName: "nazk.dimland"
+  ipcTarget: "nazk.dimland"
   manageIpc: false
 
   // The clone's own strings; everything else stays on Omarchy's catalog.
@@ -313,7 +313,7 @@ Panel {
 
   function persistDim(percent) {
     if (!root.bar) return
-    root.bar.run("omarchy bar set nazk2.dimland dimland " + percent)
+    root.bar.run("omarchy bar set nazk.dimland dimland " + percent)
   }
 
   function normalizeScale(scale) {

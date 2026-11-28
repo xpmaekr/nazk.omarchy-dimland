@@ -23,13 +23,13 @@ external packages needed.
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/xpmaekr/omarchy-dimland
+omarchy plugin add https://github.com/xpmaekr/nazk.omarchy-dimland
 ```
 
-or copy this folder into `~/.config/omarchy/plugins/nazk2.dimland/` and run:
+or copy this folder into `~/.config/omarchy/plugins/nazk.dimland/` and run:
 
 ```bash
-omarchy plugin enable nazk2.dimland
+omarchy plugin enable nazk.dimland
 ```
 
 ## Safe install and removal
@@ -50,8 +50,8 @@ omarchy plugin enable nazk2.dimland
 | Extra-dimming slider | Apply dimming at that level; 0 removes the overlay |
 | Scroll down on the icon at 1% brightness | Step dimming up by 10 |
 | Scroll up on the icon while dimmed | Step dimming down; brightness resumes after 0 |
-| `omarchy-shell shell toggle nazk2.dimland` | Open/close the panel from scripts |
-| `omarchy-shell nazk2.dimland dim 40` | Set the dim level from scripts or a keybinding (0–90) |
+| `omarchy-shell shell toggle nazk.dimland` | Open/close the panel from scripts |
+| `omarchy-shell nazk.dimland dim 40` | Set the dim level from scripts or a keybinding (0–90) |
 
 The panel is keyboard-driven like the built-in one: `j/k` walk the rows,
 `h/l` move the focused slider, `Esc` closes.

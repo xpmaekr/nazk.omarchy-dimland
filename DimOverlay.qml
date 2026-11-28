@@ -30,7 +30,7 @@ Item {
         anchors { top: true; bottom: true; left: true; right: true }
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.namespace: "nazk2-dimland-dim"
+        WlrLayershell.namespace: "nazk-dimland-dim"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         // No input region at all: pointer and keyboard pass through to the

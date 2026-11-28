@@ -13,7 +13,7 @@ import "Model.js" as Model
 // backlight floor keeps darkening through dimland.
 BarWidget {
   id: root
-  moduleName: "nazk2.dimland"
+  moduleName: "nazk.dimland"
 
   // ---- Panel lifecycle. Shape contract for shell summon/hide/toggle
   //      routing: Bar.findPanelWidget requires open/close/opened on the
@@ -64,7 +64,7 @@ BarWidget {
   }
 
   ShellIpc {
-    target: "nazk2.dimland"
+    target: "nazk.dimland"
 
     function brightness(percent: string): string {
       var item = panelLoader.item
